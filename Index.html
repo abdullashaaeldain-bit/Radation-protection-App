@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد الحماية الإشعاعية - مبادرة أشعة السودان</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef4ff;margin:0;padding:15px;text-align:center}
+.box{background:white;border-radius:15px;padding:20px;max-width:500px;margin:auto;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+h1{color:#0b5ed7;font-size:24px}
+h2{color:#0b5ed7}
+p{color:#333;line-height:1.7}
+button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:white;cursor:pointer}
+.b1{background:#0b5ed7}.b2{background:#198754}.b3{background:#fd7e14}
+select,input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.card{background:#f0f7ff;border-radius:12px;padding:12px;margin:10px 0;text-align:right}
+.footer{font-size:13px;color:#666;margin-top:15px}
+.wa{background:#25D366}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🛡️ مساعد الحماية الإشعاعية</h1>
+<p><b>عبدالله أحمد شاع الدين - أخصائي ثاني أشعة</b><br>مبادرة أبحاث الأشعة في السودان - مجاني 100%</p>
+
+<h2>🧮 احسب جرعتك</h2>
+<select id="exam">
+<option value="0.1">أشعة سينية صدر - 0.1 mSv</option>
+<option value="0.7">أشعة سينية بطن - 0.7 mSv</option>
+<option value="2">أشعة مقطعية رأس - 2 mSv</option>
+<option value="8">أشعة مقطعية بطن - 8 mSv</option>
+<option value="0">موجات فوق صوتية - 0 mSv</option>
+<option value="0">رنين مغناطيسي - 0 mSv</option>
+</select>
+<button class="b1" onclick="calc()">احسب الجرعة</button>
+<div id="result" class="card">اختر الفحص واضغط احسب</div>
+
+<h2>🛡️ نصائح الحماية</h2>
+<div class="card">1. أبعد من الجهاز وقت الفحص<br>2. ألبس واقي الرصاص<br>3. ما تعمل أشعة كتيرة بدون سبب<br>4. الحوامل والأطفال: كلم الفني قبل الفحص</div>
+
+<h2>📋 سجل تعرضي</h2>
+<input type="number" id="num" placeholder="كم فحص عملت السنة دي؟ مثلا 5">
+<button class="b3" onclick="log()">تحقق من تعرضي</button>
+<div id="logResult" class="card">اكتب عدد فحوصاتك</div>
+
+<a href="https://wa.me/249000000000"><button class="wa">واتساب مبادرة أشعة السودان</button></a>
+<p class="footer">مجاني 100% • بدون تسجيل • خصوصيتك محفوظة<br>الجرعات تقريبية للتوعية وليست بديلا عن استشارة الطبيب</p>
+</div>
+<script>
+function calc(){
+let v=parseFloat(document.getElementById('exam').value);
+let msg=v==0?'ممتاز! هذا الفحص بدون إشعاع، آمن تماما.':v<=0.7?'جرعتك '+v+' mSv - منخفضة وآمنة':v<=2?'جرعتك '+v+' mSv - متوسطة، مقبولة عند الحاجة':'جرعتك '+v+' mSv - عالية، تأكد من ضرورة الفحص وناقش الطبيب';
+document.getElementById('result').innerText=msg;
+}
+function log(){
+let n=parseInt(document.getElementById('num').value)||0;
+let msg=n<=5?'عملت '+n+' فحوصات - تعرضك في الحد الآمن، واصل الحماية.':n<=10?'عملت '+n+' فحوصات - تعرضك متوسط، حاول تقلل الفحوصات غير الضرورية.':'عملت '+n+' فحوصات - تعرضك عالي، راجع طبيب الأشعة.';
+document.getElementById('logResult').innerText=msg;
+}
+</script>
+</body>
+</html>
