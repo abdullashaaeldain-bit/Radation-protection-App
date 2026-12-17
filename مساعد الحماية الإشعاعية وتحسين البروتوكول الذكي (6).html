@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الحماية الإشعاعية وتحسين البروتوكول الذكي | Smart ALARA &amp; Protocol Assistant</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cairo & Inter fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0F2A44',
+                            light: '#1B3F61',
+                            dark: '#091827',
+                        },
+                        tealaccent: {
+                            DEFAULT: '#0D9488',
+                            hover: '#0F766E',
+                            light: '#CCFBF1',
+                            bg: '#F0FDFA',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Isolate English medical/technical terminology cleanly inside RTL Arabic layout */
+        .ltr-term {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+
+        button, input, textarea {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-result {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+
+        /* Print / Save as PDF clean styling */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 11pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-header {
+                display: block !important;
+            }
+            #outputCard {
+                display: block !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin: 0 !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            footer {
+                border-top: 1px solid #cbd5e1 !important;
+                margin-top: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-tealaccent-light selection:text-navy">
+
+    <!-- Top Application Header -->
+    <header class="bg-navy text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 sm:py-4">
+            <div class="flex items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Shield + Radiation/Care Inline SVG -->
+                    <div class="w-11 h-11 rounded-2xl bg-tealaccent flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3.5v5.5c0 5-3.4 9.6-8 11-4.6-1.4-8-6-8-11V6.5L12 3z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.8 1.8 3.5-3.8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-extrabold leading-tight">
+                            مساعد الحماية الإشعاعية وتحسين البروتوكول الذكي
+                        </h1>
+                        <p class="text-xs sm:text-sm text-teal-100 mt-0.5 leading-snug">
+                            منصة قرار فورية لتقليل الجرعة وضبط البروتوكول — <span class="ltr-term font-semibold">Smart ALARA &amp; Protocol Assistant</span>
+                        </p>
+                    </div>
+                </div>
+                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-teal-200 border border-white/15 shrink-0">
+                    يعمل محلياً 100% (Offline Ready)
+                </span>
+            </div>
+
+            <!-- Creator & Initiative Bar -->
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
+                <div class="flex items-center gap-2 text-white">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 shrink-0" aria-hidden="true"></span>
+                    <span class="font-bold">عبدالله أحمد شاع الدين — أخصائي ثاني أشعة</span>
+                </div>
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full bg-tealaccent/25 text-teal-100 font-bold border border-teal-300/30">
+                    مبادرة أبحاث الأشعة في السودان
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:py-6 space-y-5">
+
+        <!-- Step 1: Search, Modality Filter & Exam Selection -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print" aria-labelledby="step1Heading">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-full bg-navy text-white text-sm font-extrabold flex items-center justify-center shrink-0">1</span>
+                    <h2 id="step1Heading" class="text-base sm:text-lg font-extrabold text-navy">
+                        اختر الفحص أو ابحث فوراً <span class="ltr-term text-xs sm:text-sm font-semibold text-slate-500">(Exam Selection &amp; Search)</span>
+                    </h2>
+                </div>
+                <span id="examCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                    11 فحصاً متاحاً
+                </span>
+            </div>
+
+            <!-- Instant Search Input -->
+            <div class="relative mb-3.5">
+                <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </span>
+                <input
+                    id="examSearchInput"
+                    type="search"
+                    placeholder="ابحث باسم الفحص بالعربية أو الإنجليزية (مثال: صدر، بطن، فقرات، حوض، دماغ، كلى، غدة درقية، CT، Ultrasound)..."
+                    class="w-full rounded-xl border border-slate-300 pr-10 pl-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent transition"
+                />
+                <button
+                    id="clearSearchBtn"
+                    type="button"
+                    title="مسح البحث"
+                    class="hidden absolute inset-y-0 left-2.5 my-auto px-2 text-xs font-bold text-slate-500 hover:text-navy cursor-pointer"
+                >
+                    مسح
+                </button>
+            </div>
+
+            <!-- Modality Filter Buttons -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" role="tablist" aria-label="تصفية الفحوصات حسب النوع">
+                <button type="button" data-modality="all" class="modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-navy text-white border-navy cursor-pointer">
+                    الكل <span class="ltr-term block text-[10px] font-normal opacity-90">All Modalities</span>
+                </button>
+                <button type="button" data-modality="xray" class="modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer">
+                    أشعة سينية <span class="ltr-term block text-[10px] font-normal text-slate-500">X-Ray</span>
+                </button>
+                <button type="button" data-modality="ct" class="modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer">
+                    أشعة مقطعية <span class="ltr-term block text-[10px] font-normal text-slate-500">CT Scan</span>
+                </button>
+                <button type="button" data-modality="us" class="modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer">
+                    موجات فوق صوتية <span class="ltr-term block text-[10px] font-normal text-slate-500">Ultrasound</span>
+                </button>
+            </div>
+
+            <!-- Exam Cards Container -->
+            <div id="examGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="emptyExamsMsg" class="hidden text-center py-6 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-sm text-slate-600">
+                لا توجد فحوصات مطابقة لبحثك الحالي. جرّب كلمة أخرى أو اختر <button type="button" id="resetFiltersInlineBtn" class="text-tealaccent font-bold underline cursor-pointer">عرض جميع الفحوصات</button>.
+            </div>
+        </section>
+
+        <!-- Step 2: Patient Category Selector -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print" aria-labelledby="step2Heading">
+            <div class="flex items-center gap-2.5 mb-3.5">
+                <span class="w-7 h-7 rounded-full bg-navy text-white text-sm font-extrabold flex items-center justify-center shrink-0">2</span>
+                <h2 id="step2Heading" class="text-base sm:text-lg font-extrabold text-navy">
+                    فئة المريض <span class="ltr-term text-xs sm:text-sm font-semibold text-slate-500">(Patient Category)</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="categoryGroup">
+                <button
+                    type="button"
+                    data-category="adult"
+                    class="category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-tealaccent bg-tealaccent-bg text-navy flex flex-col items-center justify-center gap-1 cursor-pointer"
+                >
+                    <span class="text-base">بالغ</span>
+                    <span class="ltr-term text-xs font-semibold text-tealaccent">Adult</span>
+                </button>
+                <button
+                    type="button"
+                    data-category="pediatric"
+                    class="category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-slate-200 bg-white text-slate-700 hover:border-amber-400 flex flex-col items-center justify-center gap-1 cursor-pointer"
+                >
+                    <span class="text-base">طفل</span>
+                    <span class="ltr-term text-xs font-semibold text-amber-600">Pediatric (Image Gently)</span>
+                </button>
+                <button
+                    type="button"
+                    data-category="pregnancy"
+                    class="category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-slate-200 bg-white text-slate-700 hover:border-red-400 flex flex-col items-center justify-center gap-1 cursor-pointer"
+                >
+                    <span class="text-base">حمل / حذر خاص</span>
+                    <span class="ltr-term text-xs font-semibold text-red-600">Pregnancy / Special Caution</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 3: Clinical Indication Quick Chips + Custom Note -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print" aria-labelledby="step3Heading">
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-full bg-navy text-white text-sm font-extrabold flex items-center justify-center shrink-0">3</span>
+                    <h2 id="step3Heading" class="text-base sm:text-lg font-extrabold text-navy">
+                        المؤشر السريري وملاحظات الحالة <span class="ltr-term text-xs sm:text-sm font-semibold text-slate-500">(Clinical Indication)</span>
+                    </h2>
+                </div>
+                <button type="button" id="clearIndicationBtn" class="text-xs font-bold text-slate-500 hover:text-red-600 transition cursor-pointer">
+                    تفريغ الحقل
+                </button>
+            </div>
+
+            <!-- Quick Indication Chips -->
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button type="button" class="indication-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-tealaccent-bg hover:border-tealaccent hover:text-navy transition cursor-pointer">
+                    متابعة روتينية
+                </button>
+                <button type="button" class="indication-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-tealaccent-bg hover:border-tealaccent hover:text-navy transition cursor-pointer">
+                    ألم حاد
+                </button>
+                <button type="button" class="indication-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-tealaccent-bg hover:border-tealaccent hover:text-navy transition cursor-pointer">
+                    صدمة / حادث
+                </button>
+                <button type="button" class="indication-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-tealaccent-bg hover:border-tealaccent hover:text-navy transition cursor-pointer">
+                    تقييم أولي
+                </button>
+                <button type="button" class="indication-chip px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-tealaccent-bg hover:border-tealaccent hover:text-navy transition cursor-pointer">
+                    فحص متكرر / متابعة جرعة
+                </button>
+            </div>
+
+            <textarea
+                id="indicationInput"
+                rows="2"
+                placeholder="اكتب مؤشراً سريرياً مخصصاً أو أي ملاحظة إضافية (مثال: اشتباه حصوة كلوية، تضخم درقي، ألم أسفل الظهر، متابعة بعد إصابة)..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent transition"
+            ></textarea>
+        </section>
+
+        <!-- Primary Action Button -->
+        <button
+            id="generateBtn"
+            type="button"
+            class="no-print w-full py-4 px-5 rounded-2xl bg-tealaccent hover:bg-tealaccent-hover active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-md transition flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>توليد بروتوكول الحماية وتحسين الجرعة <span class="ltr-term text-sm font-semibold opacity-95">(ALARA Protocol)</span></span>
+        </button>
+
+        <!-- Inline Status Notice (replaces any alert/confirm) -->
+        <div id="inlineNotice" class="hidden rounded-xl px-4 py-3 text-sm font-bold border no-print" role="alert"></div>
+
+        <!-- Dynamic Protocol Output Card -->
+        <section id="outputCard" class="bg-white rounded-2xl shadow-md border-2 border-tealaccent overflow-hidden animate-result" aria-live="polite">
+            <!-- Print-only attribution header -->
+            <div class="print-only-header hidden bg-slate-50 border-b border-slate-300 px-5 py-3 text-xs text-slate-700">
+                <strong>مساعد الحماية الإشعاعية وتحسين البروتوكول الذكي (Smart ALARA)</strong> — إعداد: عبدالله أحمد شاع الدين (أخصائي ثاني أشعة) | مبادرة أبحاث الأشعة في السودان
+            </div>
+
+            <!-- Protocol Header -->
+            <div class="bg-navy text-white px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-teal-200 font-semibold">
+                        <span>تقرير البروتوكول الموصى به <span class="ltr-term">(ALARA &amp; Dose Optimization)</span></span>
+                        <span id="outModalityTag" class="ltr-term px-2 py-0.5 rounded bg-white/10 text-white font-bold"></span>
+                    </div>
+                    <h3 id="outExamTitle" class="text-lg sm:text-xl font-extrabold mt-1"></h3>
+                </div>
+                <span id="outCategoryBadge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold"></span>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-4">
+                <!-- Safety Alert Box -->
+                <div id="safetyAlertBox" class="rounded-xl p-4 border">
+                    <div class="flex items-start gap-3">
+                        <span id="safetyAlertIcon" class="text-xl leading-none mt-0.5 shrink-0" aria-hidden="true">⚠️</span>
+                        <div>
+                            <h4 class="font-extrabold text-sm sm:text-base mb-1">
+                                تنبيه السلامة والحماية <span class="ltr-term text-xs font-semibold opacity-85">(Safety, Shielding &amp; Justification)</span>
+                            </h4>
+                            <p id="safetyAlertText" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Indication Tailored Guidance (shown when clinical indication is provided) -->
+                <div id="indicationGuidanceBox" class="hidden rounded-xl bg-amber-50/70 border border-amber-200 p-4">
+                    <h4 class="font-extrabold text-navy text-sm sm:text-base mb-1">
+                        تخصيص حسب المؤشر السريري: <span id="outIndicationLabel" class="text-tealaccent-hover"></span>
+                    </h4>
+                    <p id="outIndicationGuidance" class="text-sm text-slate-800 leading-relaxed"></p>
+                </div>
+
+                <!-- Dose Optimization & ALARA (kVp/mAs, Collimation, Shielding) -->
+                <div class="rounded-xl bg-tealaccent-bg border border-teal-200 p-4">
+                    <h4 class="font-extrabold text-navy text-sm sm:text-base mb-2.5 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-tealaccent shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span>تحسين الجرعة، عوامل التعريض وتحديد الحقل <span class="ltr-term text-xs font-semibold text-slate-600">(ALARA, kVp/mAs, Collimation &amp; Shielding)</span></span>
+                    </h4>
+                    <ul id="doseList" class="space-y-2 text-sm text-slate-800 list-disc pr-5 leading-relaxed"></ul>
+                </div>
+
+                <!-- Interactive Preparation & Positioning Checklist -->
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h4 class="font-extrabold text-navy text-sm sm:text-base flex items-center gap-2">
+                            <svg class="w-4 h-4 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <span>قائمة التحضير والوضعية التفاعلية <span class="ltr-term text-xs font-semibold text-slate-600">(Preparation &amp; Positioning Checklist)</span></span>
+                        </h4>
+                        <span id="checklistProgress" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                            0 / 0 مكتمل
+                        </span>
+                    </div>
+                    <div id="prepChecklist" class="space-y-2"></div>
+                </div>
+
+                <!-- Report Actions: One-Click Copy + Print / Save PDF -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 no-print">
+                    <button
+                        id="copyBtn"
+                        type="button"
+                        class="py-3 px-4 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span>نسخ التقرير كاملاً <span class="ltr-term text-xs font-normal opacity-90">(Copy Report)</span></span>
+                    </button>
+                    <button
+                        id="printPdfBtn"
+                        type="button"
+                        class="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-navy border-2 border-navy font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>طباعة / حفظ PDF <span class="ltr-term text-xs font-normal opacity-80">(Print / PDF)</span></span>
+                    </button>
+                </div>
+
+                <!-- Working Local Feedback & Rating Widget (persisted in localStorage) -->
+                <div class="border-t border-slate-200 pt-4 mt-2 no-print">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <p class="text-sm font-extrabold text-slate-800">
+                            تقييم وملاحظات البروتوكول <span class="ltr-term text-xs font-semibold text-slate-500">(Local Quality Feedback)</span>
+                        </p>
+                        <span id="savedFeedbackCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            التقييمات المحفوظة: 0
+                        </span>
+                    </div>
+
+                    <!-- Star Rating Selector (1 to 5) -->
+                    <div class="flex flex-wrap items-center gap-1.5 mb-3" role="group" aria-label="تقييم من 1 إلى 5 نجوم">
+                        <span class="text-xs font-semibold text-slate-600 ml-1">التقييم:</span>
+                        <button type="button" data-rating="1" class="star-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer">★ 1</button>
+                        <button type="button" data-rating="2" class="star-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer">★ 2</button>
+                        <button type="button" data-rating="3" class="star-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer">★ 3</button>
+                        <button type="button" data-rating="4" class="star-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer">★ 4</button>
+                        <button type="button" data-rating="5" class="star-btn px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-50 text-xs font-bold text-amber-900 cursor-pointer">★ 5</button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            id="feedbackNoteInput"
+                            type="text"
+                            placeholder="اكتب ملاحظتك أو اقتراح تعديل على البروتوكول (يُحفظ محلياً في المتصفح)..."
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealaccent"
+                        />
+                        <button
+                            id="saveFeedbackBtn"
+                            type="button"
+                            class="py-2 px-4 rounded-xl bg-tealaccent hover:bg-tealaccent-hover text-white font-bold text-sm transition cursor-pointer shrink-0"
+                        >
+                            حفظ التقييم محلياً
+                        </button>
+                    </div>
+
+                    <div id="feedbackStatusMsg" class="hidden mt-2 text-xs font-bold text-emerald-700"></div>
+
+                    <!-- Stored Local Feedback Log -->
+                    <div id="feedbackLogContainer" class="mt-3 space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-navy text-white px-5 py-3 rounded-xl shadow-lg text-sm font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <span class="text-teal-300">✔</span>
+        <span id="toastMsg">تم تنفيذ الإجراء</span>
+    </div>
+
+    <!-- Footer & Professional Disclaimer -->
+    <footer class="bg-white border-t border-slate-200 mt-8">
+        <div class="max-w-4xl mx-auto px-4 py-5 space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong class="text-navy">تنبيه مهني وإخلاء مسؤولية <span class="ltr-term">(Professional Disclaimer)</span>:</strong>
+                هذا التطبيق أداة مساندة تعليمية وتنظيمية لدعم مراجعة مبادئ الحماية الإشعاعية <span class="ltr-term">(ALARA)</span> وتحسين البروتوكولات الشائعة، ولا يُعد بديلاً عن التقييم السريري المباشر، أو الفيزياء الطبية، أو إشراف أخصائي الأشعة، أو البروتوكولات المعتمدة رسمياً في منشأتك الصحية.
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-right">
+                <div>
+                    <p class="text-xs sm:text-sm font-extrabold text-navy">
+                        عبدالله أحمد شاع الدين — أخصائي ثاني أشعة
+                    </p>
+                    <p class="text-xs text-tealaccent-hover font-bold">
+                        مبادرة أبحاث الأشعة في السودان
+                    </p>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    <span class="ltr-term">Smart ALARA &amp; Protocol Assistant</span> • Local Browser Engine
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Comprehensive local knowledge base of 11 core radiology exams:
+         * - X-Ray: Chest, Abdomen, Cervical Spine, Lumbar Spine, Pelvis/Hip
+         * - CT: Head, Chest, Abdomen/Pelvis
+         * - Ultrasound: Abdomen/Gallbladder, Thyroid, Renal
+         */
+        const EXAMS = [
+            // X-Ray Exams
+            {
+                id: 'xray_chest',
+                modality: 'xray',
+                modalityLabel: 'X-Ray',
+                ar: 'أشعة سينية على الصدر',
+                en: 'Chest X-Ray (PA / Lateral)',
+                exposureNote: 'جهد مرتفع نسبياً (High kVp: ~110–125 kVp) وتيار/زمن منخفض (Low mAs، زمن قصير جداً) مع مسافة SID قياسية 180 cm (72 in) لتقليل تكبير القلب وتقليل جرعة الجلد.',
+                collimationNote: 'تحديد دقيق لحقل الأشعة (Collimation) من قمتي الرئتين حتى الزوايا الضلعية الحجابية، مع حصر العرض ضمن الأضلاع الجانبية.',
+                shieldingNote: 'تجنب إقحام منطقة البطن والحوض في الحزمة الأولية؛ مراجعة مبرر الفحص والالتزام بإرشادات الحماية المحدثة.',
+                prepSteps: [
+                    'إزالة السلاسل، الدبابيس، والملابس ذات الأزرار أو السحابات من منطقة الصدر.',
+                    'توجيه الكتفين للأمام نحو المستقبل لإبعاد لوحي الكتف (Scapulae) عن حقول الرئة.',
+                    'توجيه المريض لأخذ شهيق عميق كامل وحبس النفس (Full Inspiration) لحظة التعريض.',
+                    'التأكد من وضع علامة الجهة (L / R Marker) بشكل صحيح قبل التعريض.'
+                ]
+            },
+            {
+                id: 'xray_abdomen',
+                modality: 'xray',
+                modalityLabel: 'X-Ray',
+                ar: 'أشعة سينية على البطن',
+                en: 'Abdomen X-Ray (Supine / KUB)',
+                exposureNote: 'جهد متوسط (Moderate kVp: ~75–85 kVp) مع معايرة دقيقة لـ (mAs) أو (AEC) وتقليل زمن التعريض لتفادي حركة الأمعاء والتنفس.',
+                collimationNote: 'تضييق الحقل (Tight Collimation) طولياً من الحجاب الحاجز/القطب العلوي للكلى حسب الطلب حتى الارتفاق العاني، وعرضياً على حدود جدار البطن.',
+                shieldingNote: 'تجنب أي زيادة جانبية أو علوية غير ضرورية في الحزمة الأولية لتقليل الجرعة المتناثرة (Scatter).',
+                prepSteps: [
+                    'إزالة الأحزمة والأزرار المعدنية من البطن والحوض واستبدالها برداء الفحص (Gown) عند الحاجة.',
+                    'التحقق من عدم وجود بقايا تباين سابقة إذا كان المريض قد أجرى فحصاً بالصبغة مؤخراً.',
+                    'التصوير في وضعية الاستلقاء (Supine) مع أخذ الزفير (Expiration) وحبس النفس بهدوء.',
+                    'تثبيت علامة الجهة (L / R Marker) بوضوح في مجال الصورة خارج البنية التشريحية المهمة.'
+                ]
+            },
+            {
+                id: 'xray_cspine',
+                modality: 'xray',
+                modalityLabel: 'X-Ray',
+                ar: 'أشعة سينية على الفقرات العنقية',
+                en: 'Cervical Spine X-Ray',
+                exposureNote: 'استخدام (kVp: ~70–80 kVp) مع (mAs) مضبوط وبؤرة صغيرة (Small Focal Spot)؛ وفي الوضع الجانبي يُنصح بمسافة SID أطول (150–180 cm) لتقليل التكبير.',
+                collimationNote: 'تضييق صارم للحقل (Collimation) على العمود الرقبي فقط لحماية الغدة الدرقية والعدسات العينية وتقليل الإشعاع المتناثر.',
+                shieldingNote: 'الحرص الشديد على عدم تغطية الفقرات أو المفصل القذالي-الرقبي (Occipito-cervical) بأي أداة حجب.',
+                prepSteps: [
+                    'إزالة الأقراط، القلائد، دبابيس الشعر، وأطقم الأسنان القابلة للإزالة إن أمكن.',
+                    'في حالات الصدمة/الحوادث: عدم تحريك الرقبة إطلاقاً حتى التقييم السريري المعتمد.',
+                    'في التصوير الجانبي: إنزال الكتفين بلطف نحو الأسفل لإظهار المفصل العنقي-الصدري (C7–T1).'
+                ]
+            },
+            {
+                id: 'xray_lspine',
+                modality: 'xray',
+                modalityLabel: 'X-Ray',
+                ar: 'أشعة سينية على الفقرات القطنية',
+                en: 'Lumbar Spine X-Ray',
+                exposureNote: 'استخدام (kVp: ~80–90 kVp) مع (mAs) مناسب لسمك المنطقة واستخدام شبكة تشتت (Anti-scatter Grid) وتفعيل (AEC) بدقة.',
+                collimationNote: 'تحديد دقيق للحقل (Collimation) يشمل الفقرات القطنية المطلوبة والمفصل القطني-العجزي (L5–S1) دون تمدد مفرط للبطن أو الحوض.',
+                shieldingNote: 'تجنب التعريض المتكرر أو إضافة أوضاع غير مبررة سريرياً؛ تطبيق مبدأ (ALARA) لتقليل الجرعة الجذعية والحوضية.',
+                prepSteps: [
+                    'إزالة الأحزمة، الأزرار المعدنية، والمحافظ من منطقة الخصر والحوض.',
+                    'في الوضع الجانبي: وضع وسادة داعمة تحت الخصر لإبقاء العمود القطني موازياً للمستقبل.',
+                    'التصوير مع الزفير (Expiration) وحبس النفس لتقليل حركة الحجاب الحاجز والأحشاء.'
+                ]
+            },
+            {
+                id: 'xray_pelvis',
+                modality: 'xray',
+                modalityLabel: 'X-Ray',
+                ar: 'أشعة سينية على الحوض / مفصل الورك',
+                en: 'Pelvis / Hip X-Ray',
+                exposureNote: 'ضبط (kVp: ~75–85 kVp) و(mAs) مناسب مع استخدام (AEC) والتحقق من مركزية الحزمة لتجنب تشوه الأبعاد أو تكرار الفحص.',
+                collimationNote: 'تحديد دقيق للحقل (Collimation) يشمل عظام الحوض أو مفصل الورك المستهدف فقط مع حصر الحواف الجانبية.',
+                shieldingNote: 'الالتزام بالمعايير الحديثة لحماية المرضى من الإشعاع وتجنب وضع درع يعيق رؤية المفصل أو منطقة التشخيص المطلوبة.',
+                prepSteps: [
+                    'إزالة جميع الأجسام المعدنية من جيوب البنطال ومنطقة الحوض.',
+                    'تدوير القدمين للداخل قليلاً (Internal Rotation ~15°) عند فحص الحوض/الورك حسب البروتوكول الآمن.',
+                    'التأكد من استقامة الحوض وعدم وجود دوران غير مقصود، وتثبيت علامة (L / R Marker).'
+                ]
+            },
+
+            // CT Exams
+            {
+                id: 'ct_head',
+                modality: 'ct',
+                modalityLabel: 'CT Scan',
+                ar: 'أشعة مقطعية على الدماغ / الرأس',
+                en: 'Head / Brain CT',
+                exposureNote: 'تفعيل تعديل التيار التلقائي (Tube Current Modulation / AEC) ومراجعة مؤشرات الجرعة (CTDIvol / DLP) قبل وبعد الفحص.',
+                collimationNote: 'حصر مدى المسح (Scan Range) بدقة من قاعدة الجمجمة حتى القمة دون إدخال الرقبة أو الوجه بلا مبرر.',
+                shieldingNote: 'ضبط زاوية الرأس/المسح (Gantry Tilt / Scan Plane) لتقليل جرعة عدسات العينين (Eye Lenses) دون الإضرار بجودة الصورة.',
+                prepSteps: [
+                    'إزالة الأقراط، النظارات، دبابيس الشعر، وأي معادن في الرأس لمنع شوائب تصلب الحزمة (Beam Hardening).',
+                    'تثبيت الرأس جيداً في مسند الرأس وتوضيح أهمية الثبات التام وعدم البلع أثناء المسح.',
+                    'مراجعة سبب الطلب للتأكد من كفاية المسح بدون صبغة أو الحاجة لبروتوكول خاص.'
+                ]
+            },
+            {
+                id: 'ct_chest',
+                modality: 'ct',
+                modalityLabel: 'CT Scan',
+                ar: 'أشعة مقطعية على الصدر',
+                en: 'Chest CT',
+                exposureNote: 'تفعيل تعديل الجرعة ثلاثي الأبعاد (3D Dose Modulation) وإعادة البناء التكراري (Iterative Reconstruction) لخفض الجرعة مع الحفاظ على التباين الرئوي.',
+                collimationNote: 'تحديد مدى المسح (Scan Range) بدقة من قمتي الرئتين حتى أسفل الزوايا الضلعية الحجابية فقط.',
+                shieldingNote: 'مراقبة (CTDIvol / DLP) والالتزام بعدد الأطوار (Phases) الضروري سريرياً فقط لتجنب الجرعات التراكمية الزائدة.',
+                prepSteps: [
+                    'إزالة القلائد والمشابك المعدنية من الصدر والرقبة.',
+                    'رفع الذراعين فوق الرأس بشكل مريح ومستقر لتقليل شوائب الصورة وزيادة كفاءة خفض الجرعة.',
+                    'تمرين المريض على أخذ شهيق مريح وحبس النفس لثوانٍ قليلة أثناء المسح.'
+                ]
+            },
+            {
+                id: 'ct_abdpel',
+                modality: 'ct',
+                modalityLabel: 'CT Scan',
+                ar: 'أشعة مقطعية على البطن والحوض',
+                en: 'Abdomen & Pelvis CT',
+                exposureNote: 'استخدام (AEC / Dose Modulation) واختيار أقل عدد ضروري من الأطوار (Single-Phase عندما يكفي سريرياً) مع مقارنة الجرعة بالمستويات المرجعية (DRLs).',
+                collimationNote: 'ضبط مدى المسح (Scan Range) بدقة من أعلى الحجاب الحاجز حتى أسفل الارتفاق العاني لتجنب المسح الزائد.',
+                shieldingNote: 'تجنب الفحوصات متعددة الأطوار غير المبررة، ومراجعة إمكانية البدائل غير المؤينة (Ultrasound / MRI) في الحالات القابلة لذلك.',
+                prepSteps: [
+                    'إزالة الأحزمة، الأزرار، والمقتنيات المعدنية من البطن والحوض، ورفع الذراعين فوق الرأس.',
+                    'التحقق من الصيام أو بروتوكول الصبغة والوظائف/الحساسية إذا كان الفحص يتطلب صبغة وريدية أو فموية.',
+                    'توضيح تعليمات حبس النفس بوضوح قبل بدء المسح.'
+                ]
+            },
+
+            // Ultrasound Exams
+            {
+                id: 'us_abdomen',
+                modality: 'us',
+                modalityLabel: 'Ultrasound',
+                ar: 'موجات فوق صوتية على البطن والمرارة',
+                en: 'Abdomen & Gallbladder Ultrasound',
+                exposureNote: 'فحص خالٍ من الإشعاع المؤين (Non-Ionizing). يُطبق مبدأ (ALARA) عبر تقليل زمن الفحص والحفاظ على مؤشري (MI / TI) عند الحد الأدنى الفعّال.',
+                collimationNote: 'ضبط عمق المسح (Depth)، نقاط التركيز (Focal Zones)، والكسب (Gain) بدقة لتحسين وضوح الكبد والمرارة والقنوات الصفراوية.',
+                shieldingNote: 'لا يوجد إشعاع مؤين؛ التركيز على السلامة الصوتية والراحة البدنية وتجنب الضغط الزائد المؤلم للمريض.',
+                prepSteps: [
+                    'صيام المريض من 6 إلى 8 ساعات قبل الفحص لضمان امتلاء المرارة وتقليل الغازات المعوية.',
+                    'السماح برشفة ماء بسيطة لتناول الأدوية الضرورية ما لم يُذكر خلاف ذلك.',
+                    'استخدام جل مناسب، وضبط وضعية المريض (استلقاء أو جانب أيسر) لتحسين رؤية المرارة.'
+                ]
+            },
+            {
+                id: 'us_thyroid',
+                modality: 'us',
+                modalityLabel: 'Ultrasound',
+                ar: 'موجات فوق صوتية على الغدة الدرقية',
+                en: 'Thyroid Ultrasound',
+                exposureNote: 'فحص آمن بدون إشعاع مؤين باستخدام مسبار عالي التردد (High-Frequency Linear Transducer). الالتزام بـ (ALARA) للمخرجات الصوتية وزمن الفحص.',
+                collimationNote: 'ضبط العمق السطحي (Shallow Depth) والمنطقة البؤرية على مستوى الغدة الدرقية والعقد والغدد اللمفاوية المجاورة.',
+                shieldingNote: 'فحص غير مؤين؛ الحرص على الدقة التشريحية وتوثيق مواقع أي عقيدات بدقة عالية.',
+                prepSteps: [
+                    'إزالة القلائد، الأوشحة، والملابس الضيقة حول الرقبة.',
+                    'وضع المريض في وضعية الاستلقاء مع إمالة طفيفة للرأس للخلف عبر وسادة تحت الكتفين حسب الراحة.',
+                    'تطبيق الجل برفق وتجنب الضغط المفرط على القصبة الهوائية أو المناطق المؤلمة.'
+                ]
+            },
+            {
+                id: 'us_renal',
+                modality: 'us',
+                modalityLabel: 'Ultrasound',
+                ar: 'موجات فوق صوتية على الكليتين والمسالك',
+                en: 'Renal / KUB Ultrasound',
+                exposureNote: 'فحص غير مؤين (Zero Ionizing Radiation). يعتمد على ضبط (MI / TI) ضمن الحدود الآمنة وتقليل زمن التعرض الصوتي.',
+                collimationNote: 'ضبط العمق والتركيز على الكليتين (اليمنى واليسرى) والمثانة البولية، مع تقييم الحالب/الاستسقاء الكلوي عند الحاجة.',
+                shieldingNote: 'لا يوجد إشعاع مؤين؛ خيار تشخيصي آمن ومباشر لتقييم الاستسقاء الكلوي (Hydronephrosis) والحصوات.',
+                prepSteps: [
+                    'شرب كمية مناسبة من الماء قبل الفحص بوقت كافٍ حسب بروتوكول القسم لتقييم المثانة بوضوح عند الحاجة.',
+                    'إزالة الملابس المعيقة للوصول إلى الخاصرتين والبطن السفلي.',
+                    'استخدام أوضاع الاستلقاء أو الجانبية حسب الحاجة لإظهار الكليتين بوضوح.'
+                ]
+            }
+        ];
+
+        const INDICATION_GUIDANCE_MAP = {
+            'متابعة روتينية': 'مراجعة الفحوصات السابقة ومقارنة النتائج قبل أي تكرار؛ في الفحوصات المؤينة تحقق من استمرار المبرر السريري وتجنب الإعادة الروتينية غير الضرورية.',
+            'ألم حاد': 'التركيز على سرعة وسلاسة التحضير وتقليل حركة المريض لتفادي إعادة التصوير؛ وتقييم ملاءمة الفحص السريع مقارنة بالبدائل المتاحة.',
+            'صدمة / حادث': 'أولوية السلامة والحذر في تحريك العمود الفقري أو الأطراف المصابة، مع ضمان دقة العلامات والسرعة دون التضحية بجودة الصورة التشخيصية.',
+            'تقييم أولي': 'اختيار البروتوكول الأساسي الواضح والمباشر مع تحديد حقل دقيق (Collimation) وتوثيق المؤشر السريري بدقة.',
+            'فحص متكرر / متابعة جرعة': 'مراجعة الجرعات السابقة (CTDIvol / DLP أو سجل الأشعة) وتطبيق أقل جرعة ممكنة وتقليل عدد الأطوار (Phases) قدر الإمكان.'
+        };
+
+        const STORAGE_KEY = 'smart_alara_sudan_feedback_v1';
+
+        // App state
+        let currentModality = 'all';
+        let currentSearch = '';
+        let selectedExamId = 'xray_chest';
+        let selectedCategory = 'adult';
+        let selectedRating = 5;
+        let checkedPrepMap = {};
+
+        // DOM references
+        const examGrid = document.getElementById('examGrid');
+        const emptyExamsMsg = document.getElementById('emptyExamsMsg');
+        const examCountBadge = document.getElementById('examCountBadge');
+        const examSearchInput = document.getElementById('examSearchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const resetFiltersInlineBtn = document.getElementById('resetFiltersInlineBtn');
+        const modalityTabs = document.querySelectorAll('.modality-tab');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const indicationChips = document.querySelectorAll('.indication-chip');
+        const indicationInput = document.getElementById('indicationInput');
+        const clearIndicationBtn = document.getElementById('clearIndicationBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const inlineNotice = document.getElementById('inlineNotice');
+
+        // Output DOM
+        const outModalityTag = document.getElementById('outModalityTag');
+        const outExamTitle = document.getElementById('outExamTitle');
+        const outCategoryBadge = document.getElementById('outCategoryBadge');
+        const safetyAlertBox = document.getElementById('safetyAlertBox');
+        const safetyAlertIcon = document.getElementById('safetyAlertIcon');
+        const safetyAlertText = document.getElementById('safetyAlertText');
+        const indicationGuidanceBox = document.getElementById('indicationGuidanceBox');
+        const outIndicationLabel = document.getElementById('outIndicationLabel');
+        const outIndicationGuidance = document.getElementById('outIndicationGuidance');
+        const doseList = document.getElementById('doseList');
+        const prepChecklist = document.getElementById('prepChecklist');
+        const checklistProgress = document.getElementById('checklistProgress');
+        const copyBtn = document.getElementById('copyBtn');
+        const printPdfBtn = document.getElementById('printPdfBtn');
+
+        // Feedback DOM
+        const starBtns = document.querySelectorAll('.star-btn');
+        const feedbackNoteInput = document.getElementById('feedbackNoteInput');
+        const saveFeedbackBtn = document.getElementById('saveFeedbackBtn');
+        const feedbackStatusMsg = document.getElementById('feedbackStatusMsg');
+        const feedbackLogContainer = document.getElementById('feedbackLogContainer');
+        const savedFeedbackCount = document.getElementById('savedFeedbackCount');
+
+        // Toast DOM
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        let toastTimeout = null;
+
+        function showToast(msg) {
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function showInlineNotice(msg, type = 'info') {
+            inlineNotice.textContent = msg;
+            inlineNotice.classList.remove('hidden', 'bg-amber-50', 'border-amber-300', 'text-amber-900', 'bg-tealaccent-bg', 'border-teal-300', 'text-navy');
+            if (type === 'warning') {
+                inlineNotice.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+            } else {
+                inlineNotice.classList.add('bg-tealaccent-bg', 'border-teal-300', 'text-navy');
+            }
+        }
+
+        function hideInlineNotice() {
+            inlineNotice.classList.add('hidden');
+        }
+
+        /**
+         * Filters exams by modality and live search query (Arabic or English).
+         */
+        function getFilteredExams() {
+            const q = currentSearch.trim().toLowerCase();
+            return EXAMS.filter(exam => {
+                const matchesModality = currentModality === 'all' || exam.modality === currentModality;
+                const matchesQuery = !q ||
+                    exam.ar.toLowerCase().includes(q) ||
+                    exam.en.toLowerCase().includes(q) ||
+                    exam.modalityLabel.toLowerCase().includes(q);
+                return matchesModality && matchesQuery;
+            });
+        }
+
+        /**
+         * Renders exam selection cards.
+         */
+        function renderExams() {
+            const filtered = getFilteredExams();
+            examCountBadge.textContent = `${filtered.length} من ${EXAMS.length} فحوصات`;
+            clearSearchBtn.classList.toggle('hidden', currentSearch.trim().length === 0);
+
+            examGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyExamsMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyExamsMsg.classList.add('hidden');
+
+            // Keep selectedExamId synced if current selection isn't in filtered list
+            if (!filtered.some(item => item.id === selectedExamId)) {
+                selectedExamId = filtered[0].id;
+            }
+
+            filtered.forEach(exam => {
+                const isSelected = exam.id === selectedExamId;
+                const badgeClass =
+                    exam.modality === 'xray' ? 'bg-sky-100 text-sky-900' :
+                    exam.modality === 'ct' ? 'bg-indigo-100 text-indigo-900' :
+                    'bg-emerald-100 text-emerald-900';
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `p-3.5 rounded-xl border-2 text-right transition flex items-start justify-between gap-2.5 cursor-pointer ${
+                    isSelected
+                        ? 'border-tealaccent bg-tealaccent-bg shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                }`;
+                card.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-sm sm:text-base text-navy leading-snug">${exam.ar}</div>
+                        <div class="ltr-term text-xs text-slate-500 mt-0.5 truncate">${exam.en}</div>
+                    </div>
+                    <span class="ltr-term shrink-0 px-2.5 py-0.5 rounded-md text-[11px] font-bold ${badgeClass}">
+                        ${exam.modalityLabel}
+                    </span>
+                `;
+                card.addEventListener('click', () => {
+                    selectedExamId = exam.id;
+                    checkedPrepMap = {};
+                    hideInlineNotice();
+                    renderExams();
+                    renderProtocolReport(false);
+                });
+                examGrid.appendChild(card);
+            });
+        }
+
+        /**
+         * Updates checklist completion counter.
+         */
+        function updateChecklistCounter(totalCount) {
+            const doneCount = Object.values(checkedPrepMap).filter(Boolean).length;
+            checklistProgress.textContent = `${doneCount} / ${totalCount} مكتمل`;
+            if (totalCount > 0 && doneCount === totalCount) {
+                checklistProgress.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+            } else {
+                checklistProgress.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700';
+            }
+        }
+
+        /**
+         * Builds and renders the dynamic ALARA & Dose Optimization report.
+         */
+        function renderProtocolReport(shouldScroll = false) {
+            const exam = EXAMS.find(e => e.id === selectedExamId) || EXAMS[0];
+            const isIonizing = exam.modality === 'xray' || exam.modality === 'ct';
+            const customIndication = indicationInput.value.trim();
+
+            outModalityTag.textContent = exam.modalityLabel;
+            outExamTitle.innerHTML = `${exam.ar} <span class="ltr-term text-xs sm:text-sm font-normal text-teal-200 block sm:inline sm:mr-2">(${exam.en})</span>`;
+
+            // Category badge & safety alert logic
+            let categoryAdjustments = [];
+            let extraPrepSteps = [];
+
+            if (selectedCategory === 'adult') {
+                outCategoryBadge.textContent = 'بالغ | Adult';
+                outCategoryBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-tealaccent text-white';
+
+                safetyAlertBox.className = 'rounded-xl p-4 border bg-slate-50 border-slate-200 text-slate-800';
+                safetyAlertIcon.textContent = 'ℹ️';
+                safetyAlertText.textContent = isIonizing
+                    ? 'التحقق من هوية المريض والمبرر السريري (Justification) قبل التعريض، والتأكد من عدم وجود احتمال حمل لدى السيدات في سن الإنجاب وفق سياسة القسم.'
+                    : 'فحص غير مؤين وآمن للبالغين. التحقق من هوية المريض، والخصوصية، وشروط التحضير (الصيام أو امتلاء المثانة حسب الفحص) لدقة التشخيص.';
+            } else if (selectedCategory === 'pediatric') {
+                outCategoryBadge.textContent = 'طفل | Pediatric';
+                outCategoryBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-500 text-white';
+
+                safetyAlertBox.className = 'rounded-xl p-4 border-2 bg-amber-50 border-amber-400 text-amber-950';
+                safetyAlertIcon.textContent = '⚠️';
+                safetyAlertText.textContent = isIonizing
+                    ? 'تنبيه أطفال (Image Gently): الأطفال أكثر حساسية للإشعاع. استخدم بروتوكولاً مخصصاً لحجم الطفل وعمره، وقلّل عوامل التعريض وحقل الأشعة (Collimation) بصرامة، وحافظ على سلامة الأعضاء الحساسة دون إعاقة الصورة.'
+                    : 'تنبيه أطفال: الموجات فوق الصوتية فحص آمن وخالٍ من الإشعاع المؤين. احرص على طمأنة الطفل واستخدام جل دافئ وتقليل زمن الفحص.';
+
+                if (isIonizing) {
+                    categoryAdjustments.push('تطبيق إعدادات أطفال مخصصة (Pediatric Protocol) وخفض (mAs / kVp أو Tube Current) بما يلائم حجم الطفل وتجنب إعدادات البالغين.');
+                    extraPrepSteps.push('تأمين وضعية ثابتة ومريحة للطفل بأقل قدر من التقييد، مع التزام المرافق بإرشادات الحماية عند الحاجة.');
+                }
+            } else {
+                outCategoryBadge.textContent = 'حمل / حذر خاص | Caution';
+                outCategoryBadge.className = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-red-600 text-white';
+
+                safetyAlertBox.className = 'rounded-xl p-4 border-2 bg-red-50 border-red-400 text-red-950';
+                safetyAlertIcon.textContent = '🚨';
+                safetyAlertText.textContent = isIonizing
+                    ? 'تنبيه عاجل للحمل / الحذر الخاص (Pregnancy Caution): تأكد فوراً من تاريخ آخر دورة شهرية (LMP) أو حالة الحمل واستشر الطبيب وأخصائي الأشعة قبل أي تعريض إشعاعي. وازن بين البدائل غير المؤينة (Ultrasound / MRI) والضرورة السريرية القصوى.'
+                    : 'الموجات فوق الصوتية آمنة وموصى بها في الحمل. طبّق مبدأ (ALARA) للحفاظ على أقل مؤشرات طاقة صوتية (MI / TI) وأقصر زمن مسح ضروري.';
+
+                if (isIonizing) {
+                    categoryAdjustments.push('توثيق المبرر السريري العاجل ومراجعة الطبيب/أخصائي الأشعة قبل بدء أي تعريض إشعاعي في حالات الحمل أو الاشتباه به.');
+                    extraPrepSteps.push('إبعاد الحزمة الأولية عن منطقة الرحم/الحوض متى كان ذلك ممكناً وتجنب أي تعريض غير ضروري.');
+                }
+            }
+
+            // Indication guidance box
+            if (customIndication) {
+                indicationGuidanceBox.classList.remove('hidden');
+                outIndicationLabel.textContent = customIndication;
+
+                // Match known preset or build contextual guidance
+                const matchedKey = Object.keys(INDICATION_GUIDANCE_MAP).find(k => customIndication.includes(k));
+                if (matchedKey) {
+                    outIndicationGuidance.textContent = INDICATION_GUIDANCE_MAP[matchedKey];
+                } else {
+                    outIndicationGuidance.textContent = isIonizing
+                        ? `تأكد من أن البروتوكول المختار (${exam.en}) يجيب مباشرة عن المؤشر السريري "${customIndication}" بأقل جرعة ممكنة وبتحديد دقيق للحقل (Collimation).`
+                        : `تأكد من استيفاء شروط التحضير الملائمة للمؤشر السريري "${customIndication}" مع الحفاظ على أقل طاقة صوتية وزمن فحص مناسب.`;
+                }
+            } else {
+                indicationGuidanceBox.classList.add('hidden');
+            }
+
+            // Populate ALARA & Dose Optimization list
+            const doseItems = [
+                ...categoryAdjustments,
+                `عوامل التعريض والجرعة: ${exam.exposureNote}`,
+                `تحديد الحقل (Collimation): ${exam.collimationNote}`,
+                `السلامة والحماية (Shielding & ALARA): ${exam.shieldingNote}`
+            ];
+
+            doseList.innerHTML = '';
+            doseItems.forEach(text => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                doseList.appendChild(li);
+            });
+
+            // Populate Interactive Preparation Checklist
+            const allPrepSteps = [...exam.prepSteps, ...extraPrepSteps];
+            prepChecklist.innerHTML = '';
+
+            allPrepSteps.forEach((stepText, idx) => {
+                const stepKey = `${exam.id}_${selectedCategory}_${idx}`;
+                const isChecked = Boolean(checkedPrepMap[stepKey]);
+
+                const label = document.createElement('label');
+                label.className = `flex items-start gap-3 p-2.5 rounded-xl border transition cursor-pointer ${
+                    isChecked
+                        ? 'bg-emerald-50/70 border-emerald-200 text-slate-600'
+                        : 'bg-white border-slate-200 text-slate-800 hover:border-tealaccent'
+                }`;
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = isChecked;
+                checkbox.className = 'mt-1 w-4 h-4 accent-teal-600 rounded cursor-pointer shrink-0';
+
+                const span = document.createElement('span');
+                span.className = `text-sm leading-relaxed ${isChecked ? 'line-through opacity-80' : ''}`;
+                span.textContent = stepText;
+
+                checkbox.addEventListener('change', () => {
+                    checkedPrepMap[stepKey] = checkbox.checked;
+                    span.className = `text-sm leading-relaxed ${checkbox.checked ? 'line-through opacity-80' : ''}`;
+                    label.className = `flex items-start gap-3 p-2.5 rounded-xl border transition cursor-pointer ${
+                        checkbox.checked
+                            ? 'bg-emerald-50/70 border-emerald-200 text-slate-600'
+                            : 'bg-white border-slate-200 text-slate-800 hover:border-tealaccent'
+                    }`;
+                    updateChecklistCounter(allPrepSteps.length);
+                });
+
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                prepChecklist.appendChild(label);
+            });
+
+            updateChecklistCounter(allPrepSteps.length);
+
+            if (shouldScroll) {
+                document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        /**
+         * Builds formatted plain-text summary for copying.
+         */
+        function buildPlainTextReport() {
+            const exam = EXAMS.find(e => e.id === selectedExamId) || EXAMS[0];
+            const catText =
+                selectedCategory === 'adult' ? 'بالغ (Adult)' :
+                selectedCategory === 'pediatric' ? 'طفل (Pediatric)' :
+                'حمل / حذر خاص (Pregnancy / Special Caution)';
+            const indication = indicationInput.value.trim();
+            const alertTxt = safetyAlertText.textContent.trim();
+            const doseLines = Array.from(doseList.querySelectorAll('li')).map(li => `• ${li.textContent}`).join('\n');
+            const prepLines = Array.from(prepChecklist.querySelectorAll('label')).map(lbl => {
+                const cb = lbl.querySelector('input[type="checkbox"]');
+                const txt = lbl.querySelector('span').textContent;
+                return `${cb && cb.checked ? '[✓]' : '[ ]'} ${txt}`;
+            }).join('\n');
+
+            return [
+                `مساعد الحماية الإشعاعية وتحسين البروتوكول الذكي (Smart ALARA & Protocol Assistant)`,
+                `إعداد: عبدالله أحمد شاع الدين — أخصائي ثاني أشعة`,
+                `المبادرة: مبادرة أبحاث الأشعة في السودان`,
+                `----------------------------------------`,
+                `الفحص: ${exam.ar} (${exam.en}) [${exam.modalityLabel}]`,
+                `فئة المريض: ${catText}`,
+                indication ? `المؤشر السريري: ${indication}` : null,
+                ``,
+                `[تنبيه السلامة والحماية / Safety & Shielding]`,
+                alertTxt,
+                ``,
+                `[تحسين الجرعة و ALARA / Dose Optimization]`,
+                doseLines,
+                ``,
+                `[قائمة التحضير والوضعية / Preparation Checklist]`,
+                prepLines,
+                ``,
+                `تنبيه مهني: أداة مساندة تعليمية وتنظيمية ولا تغني عن التقييم السريري المباشر أو إشراف أخصائي الأشعة والفيزياء الطبية.`
+            ].filter(Boolean).join('\n');
+        }
+
+        function copyReport() {
+            const text = buildPlainTextReport();
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+
+            try {
+                const ok = document.execCommand('copy');
+                showToast(ok ? 'تم نسخ التقرير الكامل بنجاح' : 'تعذّر النسخ التلقائي، جرّب النسخ اليدوي');
+            } catch (e) {
+                showToast('تعذّر النسخ التلقائي، جرّب النسخ اليدوي');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        /**
+         * LocalStorage Feedback Persistence
+         */
+        function loadFeedbackList() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveFeedbackList(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                showInlineNotice('تعذّر الحفظ في التخزين المحلي للمتصفح.', 'warning');
+            }
+        }
+
+        function renderFeedbackLog() {
+            const items = loadFeedbackList();
+            savedFeedbackCount.textContent = `التقييمات المحفوظة: ${items.length}`;
+            feedbackLogContainer.innerHTML = '';
+
+            if (items.length === 0) return;
+
+            items.slice(0, 5).forEach(entry => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm flex items-start justify-between gap-2';
+                card.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="font-bold text-navy">
+                            <span class="text-amber-600">★ ${entry.rating}/5</span> • ${entry.examAr}
+                        </div>
+                        ${entry.note ? `<p class="text-slate-700 mt-0.5 break-words">${entry.note}</p>` : '<p class="text-slate-400 italic mt-0.5">تقييم نجمي بدون ملاحظة نصية</p>'}
+                        <span class="text-[11px] text-slate-400">${entry.dateStr}</span>
+                    </div>
+                `;
+                feedbackLogContainer.appendChild(card);
+            });
+        }
+
+        function updateStarButtonsUI() {
+            starBtns.forEach(btn => {
+                const val = Number(btn.dataset.rating);
+                const active = val === selectedRating;
+                btn.className = active
+                    ? 'star-btn px-2.5 py-1 rounded-lg border-2 border-amber-500 bg-amber-100 text-xs font-extrabold text-amber-950 cursor-pointer'
+                    : 'star-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-amber-400 cursor-pointer';
+            });
+        }
+
+        // Event bindings
+        examSearchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            hideInlineNotice();
+            renderExams();
+            renderProtocolReport(false);
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            currentSearch = '';
+            examSearchInput.value = '';
+            renderExams();
+            renderProtocolReport(false);
+            examSearchInput.focus();
+        });
+
+        resetFiltersInlineBtn.addEventListener('click', () => {
+            currentSearch = '';
+            examSearchInput.value = '';
+            currentModality = 'all';
+            modalityTabs.forEach(t => {
+                const isAll = t.dataset.modality === 'all';
+                t.className = isAll
+                    ? 'modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-navy text-white border-navy cursor-pointer'
+                    : 'modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer';
+            });
+            renderExams();
+            renderProtocolReport(false);
+        });
+
+        modalityTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                currentModality = tab.dataset.modality;
+                modalityTabs.forEach(t => {
+                    t.className = 'modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 cursor-pointer';
+                    const sub = t.querySelector('span.ltr-term');
+                    if (sub) sub.className = 'ltr-term block text-[10px] font-normal text-slate-500';
+                });
+                tab.className = 'modality-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition bg-navy text-white border-navy cursor-pointer';
+                const activeSub = tab.querySelector('span.ltr-term');
+                if (activeSub) activeSub.className = 'ltr-term block text-[10px] font-normal text-white opacity-90';
+
+                hideInlineNotice();
+                renderExams();
+                renderProtocolReport(false);
+            });
+        });
+
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedCategory = btn.dataset.category;
+                categoryBtns.forEach(b => {
+                    b.className = 'category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-slate-200 bg-white text-slate-700 hover:border-slate-300 flex flex-col items-center justify-center gap-1 cursor-pointer';
+                });
+                if (selectedCategory === 'adult') {
+                    btn.className = 'category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-tealaccent bg-tealaccent-bg text-navy flex flex-col items-center justify-center gap-1 cursor-pointer';
+                } else if (selectedCategory === 'pediatric') {
+                    btn.className = 'category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-amber-500 bg-amber-50 text-navy flex flex-col items-center justify-center gap-1 cursor-pointer';
+                } else {
+                    btn.className = 'category-btn p-3.5 rounded-xl border-2 text-center transition font-bold border-red-500 bg-red-50 text-navy flex flex-col items-center justify-center gap-1 cursor-pointer';
+                }
+                hideInlineNotice();
+                renderProtocolReport(false);
+            });
+        });
+
+        indicationChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const val = chip.textContent.trim();
+                const current = indicationInput.value.trim();
+                if (!current) {
+                    indicationInput.value = val;
+                } else if (!current.includes(val)) {
+                    indicationInput.value = `${current} — ${val}`;
+                }
+                renderProtocolReport(false);
+                indicationInput.focus();
+            });
+        });
+
+        clearIndicationBtn.addEventListener('click', () => {
+            indicationInput.value = '';
+            renderProtocolReport(false);
+        });
+
+        indicationInput.addEventListener('input', () => {
+            renderProtocolReport(false);
+        });
+
+        generateBtn.addEventListener('click', () => {
+            const filtered = getFilteredExams();
+            if (filtered.length === 0) {
+                showInlineNotice('اختر أو ابحث عن فحص متاح أولاً لتوليد البروتوكول.', 'warning');
+                return;
+            }
+            hideInlineNotice();
+            renderProtocolReport(true);
+            showToast('تم تحديث بروتوكول الحماية وتحسين الجرعة');
+        });
+
+        copyBtn.addEventListener('click', copyReport);
+
+        printPdfBtn.addEventListener('click', () => {
+            showToast('جاري فتح نافذة الطباعة / حفظ PDF...');
+            window.print();
+        });
+
+        starBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedRating = Number(btn.dataset.rating);
+                updateStarButtonsUI();
+            });
+        });
+
+        saveFeedbackBtn.addEventListener('click', () => {
+            const exam = EXAMS.find(e => e.id === selectedExamId) || EXAMS[0];
+            const note = feedbackNoteInput.value.trim();
+            const list = loadFeedbackList();
+            const now = new Date();
+
+            list.unshift({
+                id: Date.now(),
+                rating: selectedRating,
+                examId: exam.id,
+                examAr: exam.ar,
+                category: selectedCategory,
+                note: note,
+                dateStr: now.toLocaleString('ar-SD', { dateStyle: 'short', timeStyle: 'short' })
+            });
+
+            saveFeedbackList(list);
+            feedbackNoteInput.value = '';
+            feedbackStatusMsg.textContent = 'تم حفظ التقييم والملاحظة محلياً في متصفحك.';
+            feedbackStatusMsg.classList.remove('hidden');
+            renderFeedbackLog();
+            showToast('تم حفظ تقييمك محلياً');
+        });
+
+        // Initialize app
+        renderExams();
+        renderProtocolReport(false);
+        updateStarButtonsUI();
+        renderFeedbackLog();
+    </script>
+</body>
+</html>
